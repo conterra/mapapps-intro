@@ -1,6 +1,6 @@
 {
     "name": "dn_intro",
-    "version": "3.4.4",
+    "version": "3.4.5",
     "title": "${bundleName}",
     "description": "${bundleDescription}",
     "vendor": "con terra GmbH",
