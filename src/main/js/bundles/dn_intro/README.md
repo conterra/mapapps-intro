@@ -106,7 +106,7 @@ window containing the table of content is opened.
 | Property                  | Type    | Possible Values   | Default | Description                                                                                                                                                                                                     |
 |---------------------------|---------|-------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `startIntroOnStartup`     | Boolean | `true` or `false` | `true`  | Determines whether the intro is shown automatically on app start.                                                                                                                                               |
-| `popoverTitleHtmlElement` | String  |                   | "h3"    | By default, driver.js renders the popover title inside a `header` element. For the sake of accessibility, the title is additionally enclosed in an HTML tag, e.g. `h3`. You can specify the HTML tag name here. |
+| `popoverTitleHtmlElement` | String  |                   | "h3"    | By default, driver.js renders the popover title inside a plain `div` element. For the sake of accessibility, the title is additionally enclosed in a heading element, e.g. `h3`. You can specify the HTML tag name here. |
 
 
 #### driver.DriveStep
