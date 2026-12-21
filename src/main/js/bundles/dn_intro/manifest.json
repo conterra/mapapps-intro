@@ -16,7 +16,10 @@
     "cssThemesExtension": [
         {
             "name": "*",
-            "files": ["./driver.css"]
+            "files": [
+                "./driver.css",
+                "./dn_intro.css"
+            ]
         }
     ],
     "components": [

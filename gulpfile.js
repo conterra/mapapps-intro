@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 con terra GmbH (info@conterra.de)
+ * Copyright (C) 2017-2026 con terra GmbH (info@conterra.de)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -138,16 +138,20 @@ mapappsBrowserSync.registerTask({
 //   in the bundle's manifest.json.
 // - License: the dependency's code is shipped inside the bundle, so its license text
 //   is shipped as well (licenses/<dependency>/).
-// npm dependency -> bundles using it
+// npm dependency -> bundles using it and the stylesheets they need
+// (only the listed files, e.g. driver.js also ships hints.css and checklist.css)
 const npmBundleDeps = {
-    "driver.js": ["dn_intro"]
+    "driver.js": {
+        bundles: ["dn_intro"],
+        css: ["dist/driver.css"]
+    }
 };
 
 gulp.task("copy-npm-bundle-assets", gulp.parallel(
-    ...Object.entries(npmBundleDeps).flatMap(([dep, bundles]) =>
+    ...Object.entries(npmBundleDeps).flatMap(([dep, {bundles, css}]) =>
         bundles.flatMap((bundle) => [
             function copyNpmCss() {
-                return gulp.src(`node_modules/${dep}/dist/*.css`)
+                return gulp.src(css.map((file) => `node_modules/${dep}/${file}`))
                     .pipe(gulp.dest(`target/webapp/js/bundles/${bundle}`));
             },
             function copyNpmLicense() {
