@@ -27,7 +27,8 @@ interface NextClickEvent {
     options: {
         config: Config;
         state: State
-    }
+    },
+    activeIndex: number | undefined
 }
 
 interface PrevClickEvent {
@@ -36,5 +37,6 @@ interface PrevClickEvent {
     options: {
         config: Config;
         state: State
-    }
+    },
+    activeIndex: number | undefined
 }
