@@ -38,8 +38,10 @@ export default class Tour {
     _i18n: {get: () => I18n} = {
         get() {
             return {
-                doNotShowIntroAgain: "Do not show this introduction again",
-                popoverCloseButtonAriaLabel: "Close"
+                ui: {
+                    doNotShowIntroAgain: "Do not show this introduction again",
+                    popoverCloseButtonAriaLabel: "Close"
+                }
             };
         }
     };
@@ -73,7 +75,7 @@ export default class Tour {
         this.watchOnPrevEvent();
 
         PopoverModification.enclosePopoverTitleInHtmlElement(steps, this._properties.popoverTitleHtmlElement);
-        PopoverModification.replaceAriaLabelOnCloseButton(steps, this._i18n.get().popoverCloseButtonAriaLabel);
+        PopoverModification.replaceAriaLabelOnCloseButton(steps, this._i18n.get().ui.popoverCloseButtonAriaLabel);
         DoNotShowTourAgain.addDoNotShowAgainCheckboxToStep(steps[0], {
             labelText: this._i18n.get().ui.doNotShowIntroAgain
         });
@@ -103,8 +105,10 @@ export default class Tour {
     private registerNavigationEventHooks(): void {
         // A hook for an event can only be set once. Therefore, we emit a custom event to be able to register to this
         // event multiple times.
+        // The events are delivered asynchronously, while options.state is driver.js' live state object.
+        // Therefore, the index of the current step is captured here, when the hook is called.
         this.tourConfig.onNextClick = (element, step, options) => {
-            this.eventChannel.emit("nextClick", {element, step, options});
+            this.eventChannel.emit("nextClick", {element, step, options, activeIndex: options.state.activeIndex});
 
             // Wait for the tool actions on the next step to complete before moving to the next step
             setTimeout(() => {
@@ -125,7 +129,7 @@ export default class Tour {
         };
 
         this.tourConfig.onPrevClick = (element, step, options) => {
-            this.eventChannel.emit("prevClick", {element, step, options});
+            this.eventChannel.emit("prevClick", {element, step, options, activeIndex: options.state.activeIndex});
 
             // Wait for the tool actions on the previous step to complete before moving to the previous step
             setTimeout(() => {
@@ -148,7 +152,7 @@ export default class Tour {
 
     private watchOnNextEvent(): void {
         const handle = this.eventChannel.on("nextClick", (event) => {
-            const activeIndex = event.options.state.activeIndex === undefined ? 0 : event.options.state.activeIndex;
+            const activeIndex = event.activeIndex ?? 0;
             const step = this.getStep(this.tourConfig.steps, activeIndex);
             if (step && step.onNext) {
                 if (!this.#actionFactory) {
@@ -162,7 +166,7 @@ export default class Tour {
 
     private watchOnPrevEvent(): void {
         const handle = this.eventChannel.on("prevClick", (event) => {
-            const activeIndex = event.options.state.activeIndex === undefined ? 0 : event.options.state.activeIndex;
+            const activeIndex = event.activeIndex ?? 0;
             const step = this.getStep(this.tourConfig.steps, activeIndex);
             if (step && step.onPrev) {
                 if (!this.#actionFactory) {
@@ -186,8 +190,10 @@ export default class Tour {
     private enablePersistingTourPosition(): void {
         const indexStorage = this.navIndexStorage;
         const nextClickHandle = this.eventChannel.on("nextClick", (event) => {
-            if (this.tour?.hasNextStep() && event.options.state.activeIndex !== undefined) {
-                indexStorage.save(event.options.state.activeIndex + 1);
+            const activeIndex = event.activeIndex;
+            const hasNextStep = activeIndex !== undefined && activeIndex + 1 < this.tourConfig.steps.length;
+            if (hasNextStep) {
+                indexStorage.save(activeIndex + 1);
             } else {
                 indexStorage.clear();
             }
@@ -195,9 +201,10 @@ export default class Tour {
         this.eventHandles.push(nextClickHandle);
 
         const prevClickHandle = this.eventChannel.on("prevClick", (event) => {
-            const activeIndex = event.options.state.activeIndex;
-            if (activeIndex !== undefined && activeIndex > 0) {
-                indexStorage.save(activeIndex);
+            const activeIndex = event.activeIndex;
+            const previousIndex = activeIndex === undefined ? -1 : activeIndex - 1;
+            if (previousIndex > 0) {
+                indexStorage.save(previousIndex);
             } else {
                 indexStorage.clear();
             }
@@ -236,8 +243,10 @@ export interface DriveStepWithSideEffect extends DriveStep {
 }
 
 interface I18n {
-    doNotShowIntroAgain: string;
-    popoverCloseButtonAriaLabel: string;
+    ui: {
+        doNotShowIntroAgain: string;
+        popoverCloseButtonAriaLabel: string;
+    };
 }
 
 /**

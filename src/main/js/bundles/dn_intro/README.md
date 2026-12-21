@@ -71,9 +71,6 @@ Example from the `app.json` file:
                 },
                 {
                     "element": ".v-list__tile__action.layer-item__menu-activator",
-                    "onNext": {
-                        "action": "elementClick"
-                    },
                     "popover": {
                         "title": "${tour.steps.step4.title}",
                         "description": "${tour.steps.step4.content}"
