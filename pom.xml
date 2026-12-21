@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Copyright (C) 2025 con terra GmbH (info@conterra.de)
+    Copyright (C) 2017-2026 con terra GmbH (info@conterra.de)
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@
     <artifactId>mapapps-intro</artifactId>
     <version>3.4.5</version>
     <packaging>jar</packaging>
+    <inceptionYear>2017</inceptionYear>
     <dependencyManagement>
         <dependencies>
             <!-- dependency versions available -->
@@ -305,6 +306,40 @@
                 </executions>
             </plugin>
             <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <!-- year of the build, used as last year of the copyright range -->
+                        <id>copyright current year</id>
+                        <goals>
+                            <goal>timestamp-property</goal>
+                        </goals>
+                        <phase>validate</phase>
+                        <configuration>
+                            <name>copyright.currentYear</name>
+                            <pattern>yyyy</pattern>
+                            <locale>en</locale>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- "inceptionYear-currentYear", or a single year if both are equal -->
+                        <id>copyright years</id>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <phase>validate</phase>
+                        <configuration>
+                            <name>copyright.years</name>
+                            <value>${project.inceptionYear}-${copyright.currentYear}</value>
+                            <regex>^(\d{4})-\1$</regex>
+                            <replacement>$1</replacement>
+                            <failIfNoMatch>false</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
                 <configuration>
@@ -312,7 +347,7 @@
                     <properties>
                         <owner>con terra GmbH</owner>
                         <email>info@conterra.de</email>
-                        <project.inceptionYear>2025</project.inceptionYear>
+                        <years>${copyright.years}</years>
                     </properties>
                     <includes>
                         <include>src/main/js/**/*.js</include>
@@ -518,7 +553,7 @@
         required -->
         <mapapps.useChunkedRequestEncoding>true</mapapps.useChunkedRequestEncoding>
         <!-- enable this if "upload" profile should only deploy bundles -->
-        <skip.apps.upload>true</skip.apps.upload>
+        <skip.apps.upload>false</skip.apps.upload>
         <!-- enable this if "upload" profile should pre-optimize apps -->
         <triggerPreOptimization>false</triggerPreOptimization>
     </properties>
